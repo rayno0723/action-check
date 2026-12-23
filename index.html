@@ -236,11 +236,13 @@
             #simple-taken button { flex-basis: 72px; font-size: 34px; }
             #simple-nav button { min-height: 88px; font-size: 30px; }
         }
-        /* Landscape tablets: 3 + 2 buttons, so each one stays tall */
+        /* Landscape tablets: turn label shares the back button's row; the two most-used actions get a taller row */
         @media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
-            #simple-actions { grid-template-columns: repeat(6, 1fr); }
-            #simple-actions button { grid-column: span 2; }
-            #simple-actions button:nth-child(n + 4) { grid-column: span 3; }
+            #btn-simple-back { position: absolute; }
+            #simple-turn { display: flex; justify-content: center; align-items: baseline; gap: 16px; line-height: 1; }
+            #simple-actions { grid-template-columns: repeat(6, 1fr); grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); }
+            #simple-actions button:nth-child(n + 3) { grid-column: span 2; }
+            #simple-actions button:nth-child(-n + 2) { grid-column: span 3; font-size: clamp(64px, 11vmin, 100px); }
         }
         /* Portrait tablets: tighten the full table so labels stay on one line */
         @media (min-width: 768px) and (max-width: 1023px) {
