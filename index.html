@@ -57,6 +57,107 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(148, 163, 184, 0.8);
         }
+
+        /* Simple input mode: full-screen black view for quick recording */
+        body.simple-mode-open {
+            overflow: hidden;
+        }
+        #simple-mode {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+            background: #000;
+            color: #fff;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #simple-mode[hidden] {
+            display: none;
+        }
+        #simple-mode button {
+            font-weight: 900;
+            border-radius: 20px;
+        }
+        #simple-mode button:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 2px;
+        }
+        #btn-simple-back {
+            align-self: flex-start;
+            min-height: 44px;
+            padding: 0 14px 0 4px;
+            font-size: 16px;
+            color: #a1a1aa;
+        }
+        #simple-turn {
+            text-align: center;
+            line-height: 1.15;
+        }
+        #simple-turn-num {
+            font-size: 20px;
+            font-weight: 700;
+            color: #a1a1aa;
+        }
+        #simple-turn-player {
+            font-size: clamp(40px, 12vmin, 72px);
+            font-weight: 900;
+        }
+        #simple-turn[data-player="p1"] #simple-turn-player { color: #34d399; }
+        #simple-turn[data-player="p2"] #simple-turn-player { color: #38bdf8; }
+        #simple-actions {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-auto-rows: minmax(0, 1fr);
+            gap: 12px;
+        }
+        #simple-actions button {
+            font-size: clamp(24px, 7.5vmin, 44px);
+            background: #1c1c1f;
+            border: 2px solid #3f3f46;
+            color: #a1a1aa;
+        }
+        #simple-actions button:last-child {
+            grid-column: 1 / -1;
+        }
+        #simple-actions button[aria-pressed="true"] {
+            background: var(--on);
+            border-color: #fff;
+            color: #fff;
+        }
+        #simple-nav {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        #simple-nav button {
+            min-height: 72px;
+            font-size: 22px;
+            background: #000;
+            border: 2px solid #71717a;
+            color: #fff;
+        }
+        #simple-nav button:disabled {
+            opacity: 0.3;
+        }
+        #simple-nav button:active,
+        #simple-actions button:active {
+            transform: scale(0.98);
+        }
+        @media (orientation: landscape) and (max-height: 540px) {
+            #simple-mode { gap: 10px; }
+            #btn-simple-back { position: absolute; }
+            #simple-turn { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
+            #simple-turn-player { font-size: 36px; }
+            #simple-actions { grid-template-columns: repeat(5, 1fr); }
+            #simple-actions button:last-child { grid-column: auto; }
+            #simple-nav button { min-height: 56px; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200">
@@ -73,6 +174,9 @@
             </div>
 
             <div class="flex items-center gap-2 flex-wrap justify-end w-full sm:w-auto">
+                <button id="btn-simple-mode" class="px-3.5 py-2 rounded-xl bg-black hover:bg-slate-800 text-white text-xs sm:text-sm font-black border border-slate-500 transition flex items-center gap-1 shadow-md">
+                    <span>⚡</span> 簡易輸入
+                </button>
                 <button id="btn-theme-toggle" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 transition flex items-center gap-1.5">
                     <span id="theme-icon">🌙</span> <span id="theme-text">深色模式</span>
                 </button>
@@ -262,6 +366,26 @@
             <button id="btn-next-turn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-base sm:text-lg shadow flex items-center gap-1 active:scale-95 transition">
                 下一位 ➔
             </button>
+        </div>
+    </div>
+
+    <!-- Simple Input Mode (full-screen, shown at #simple) -->
+    <div id="simple-mode" role="dialog" aria-modal="true" aria-label="簡易輸入" hidden>
+        <button id="btn-simple-back" type="button">‹ 完整紀錄</button>
+        <div id="simple-turn" aria-live="polite">
+            <div id="simple-turn-num"></div>
+            <div id="simple-turn-player"></div>
+        </div>
+        <div id="simple-actions">
+            <button type="button" data-action="supporter" style="--on: #059669">支援者</button>
+            <button type="button" data-action="energy" style="--on: #d97706">填能</button>
+            <button type="button" data-action="retreat" style="--on: #9333ea">撤退</button>
+            <button type="button" data-action="stadium" style="--on: #0891b2">場地</button>
+            <button type="button" data-action="bench" style="--on: #e11d48">下場地</button>
+        </div>
+        <div id="simple-nav">
+            <button id="btn-simple-prev" type="button">◄ 上一回合</button>
+            <button id="btn-simple-next" type="button">下一回合 ►</button>
         </div>
     </div>
 
@@ -654,6 +778,55 @@
                 updatePrizeCounters();
                 renderChecklist();
                 updateActiveTurnNav();
+                renderSimpleMode();
+            }
+
+            // Simple input mode: a second view over the same turns, so every tap lands in the full table
+            const SIMPLE_MODE_HASH = '#simple';
+            const simpleModeEl = document.getElementById('simple-mode');
+
+            function renderSimpleMode() {
+                const activeIndex = appState.turns.findIndex(t => t.id === appState.activeTurnId);
+                if (activeIndex === -1) return;
+                const activeTurn = appState.turns[activeIndex];
+
+                document.getElementById('simple-turn').dataset.player = activeTurn.playerKey;
+                document.getElementById('simple-turn-num').textContent = `Turn ${activeTurn.turnNum}`;
+                document.getElementById('simple-turn-player').textContent = activeTurn.playerKey === 'p1' ? '先攻回合' : '後攻回合';
+                simpleModeEl.querySelectorAll('[data-action]').forEach(btn => {
+                    btn.setAttribute('aria-pressed', String(!!activeTurn[btn.dataset.action]));
+                });
+                document.getElementById('btn-simple-prev').disabled = activeIndex === 0;
+            }
+
+            // The URL hash decides which view shows, so the phone's back gesture also returns to the full table
+            function syncSimpleMode() {
+                const open = window.location.hash === SIMPLE_MODE_HASH;
+                const wasOpen = !simpleModeEl.hidden;
+                simpleModeEl.hidden = !open;
+                document.body.classList.toggle('simple-mode-open', open);
+                if (wasOpen && !open) {
+                    setTimeout(() => {
+                        const rows = document.querySelectorAll(`[data-turn-id="${appState.activeTurnId}"]`);
+                        const visibleRow = Array.from(rows).find(el => el.offsetParent !== null);
+                        if (visibleRow) visibleRow.scrollIntoView({ block: 'center' });
+                    }, 50);
+                }
+            }
+
+            function openSimpleMode() {
+                history.pushState({ simpleMode: true }, '', SIMPLE_MODE_HASH);
+                syncSimpleMode();
+            }
+
+            function closeSimpleMode() {
+                if (history.state && history.state.simpleMode) {
+                    history.back();
+                } else {
+                    // Opened directly from a #simple link: there is no full view to go back to
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    syncSimpleMode();
+                }
             }
 
             function updatePrizeCounters() {
@@ -1048,6 +1221,15 @@
                 if (btnPrevTurn) btnPrevTurn.addEventListener('click', prevTurn);
                 if (btnNextTurn) btnNextTurn.addEventListener('click', nextTurn);
 
+                document.getElementById('btn-simple-mode').addEventListener('click', openSimpleMode);
+                document.getElementById('btn-simple-back').addEventListener('click', closeSimpleMode);
+                document.getElementById('btn-simple-prev').addEventListener('click', prevTurn);
+                document.getElementById('btn-simple-next').addEventListener('click', nextTurn);
+                simpleModeEl.querySelectorAll('[data-action]').forEach(btn => {
+                    btn.addEventListener('click', () => window.toggleAction(appState.activeTurnId, btn.dataset.action));
+                });
+                window.addEventListener('popstate', syncSimpleMode);
+
                 if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
                 if (btnCloseModalX) btnCloseModalX.addEventListener('click', closeModal);
 
@@ -1060,6 +1242,7 @@
                 syncInputsFromState();
                 renderAll();
                 bindEvents();
+                syncSimpleMode();
                 updateStickyHeaderState();
             });
 
