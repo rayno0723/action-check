@@ -191,6 +191,32 @@
         #simple-actions button:active {
             transform: scale(0.98);
         }
+        /* Tablets and larger: scale the secondary controls up with the screen */
+        @media (min-width: 700px) and (min-height: 600px) {
+            #simple-mode { gap: 20px; }
+            #btn-simple-back { font-size: 20px; }
+            #simple-turn-num { font-size: 28px; }
+            #simple-turn-player { font-size: clamp(64px, 10vmin, 96px); }
+            #simple-actions { gap: 16px; }
+            #simple-actions button { font-size: clamp(44px, 7vmin, 64px); }
+            #simple-prizes, #simple-nav { gap: 16px; }
+            #simple-prizes button, #simple-taken { min-height: 64px; font-size: 26px; }
+            #simple-taken button { flex-basis: 72px; font-size: 34px; }
+            #simple-nav button { min-height: 88px; font-size: 30px; }
+        }
+        /* Landscape tablets: 3 + 2 buttons, so each one stays tall */
+        @media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+            #simple-actions { grid-template-columns: repeat(6, 1fr); }
+            #simple-actions button { grid-column: span 2; }
+            #simple-actions button:nth-child(n + 4) { grid-column: span 3; }
+        }
+        /* Portrait tablets: tighten the full table so labels stay on one line */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            #desktop-table-wrapper th { width: auto; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+            #desktop-table-wrapper td { padding-left: 4px; padding-right: 4px; }
+            #desktop-table-wrapper td button { padding-left: 6px; padding-right: 6px; font-size: 14px; white-space: nowrap; }
+            #desktop-table-wrapper select { padding-left: 4px; padding-right: 4px; font-size: 14px; }
+        }
         @media (orientation: landscape) and (max-height: 540px) {
             #simple-mode { gap: 10px; }
             #btn-simple-back { position: absolute; }
