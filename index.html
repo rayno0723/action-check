@@ -118,19 +118,25 @@
             gap: 12px;
             margin-top: -6px;
             font-size: 14px;
-            color: #71717a;
         }
         #simple-decks[hidden] {
             display: none;
         }
         #simple-decks div {
+            padding: 4px 8px;
+            border: 1.5px solid var(--side);
+            border-radius: 10px;
+            color: #d4d4d8;
+            opacity: 0.45;
             overflow: hidden;
             text-align: center;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        #simple-decks [data-player="p1"] { --side: #34d399; }
+        #simple-decks [data-player="p2"] { --side: #38bdf8; }
         #simple-decks .is-current {
-            color: #d4d4d8;
+            opacity: 1;
         }
         #simple-actions {
             flex: 1;
@@ -204,10 +210,11 @@
         #simple-nav button {
             min-height: 72px;
             font-size: 22px;
-            background: #000;
-            border: 2px solid #71717a;
             color: #fff;
         }
+        /* Colors not used by any button above, so turn changes stand apart from actions */
+        #btn-simple-prev { background: #475569; }
+        #btn-simple-next { background: #2563eb; }
         #simple-nav button:disabled {
             opacity: 0.3;
         }
@@ -244,7 +251,7 @@
         }
         @media (orientation: landscape) and (max-height: 540px) {
             #simple-mode { gap: 10px; }
-            #btn-simple-back { position: absolute; }
+            #btn-simple-back { position: absolute; min-height: 40px; }
             #simple-turn { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
             #simple-turn-player { font-size: 36px; }
             #simple-actions { grid-template-columns: repeat(5, 1fr); }
