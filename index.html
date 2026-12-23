@@ -40,8 +40,11 @@
     <style>
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-            touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
+        }
+        /* Allow scroll and pinch, but no double-tap zoom, on every element */
+        html, body, body * {
+            touch-action: manipulation;
         }
         ::-webkit-scrollbar {
             width: 8px;
@@ -88,10 +91,11 @@
         }
         #btn-simple-back {
             align-self: flex-start;
-            min-height: 44px;
-            padding: 0 14px 0 4px;
-            font-size: 16px;
-            color: #a1a1aa;
+            min-height: 48px;
+            padding: 0 20px 0 14px;
+            font-size: 18px;
+            background: #27272a;
+            color: #fff;
         }
         #simple-turn {
             text-align: center;
@@ -108,6 +112,26 @@
         }
         #simple-turn[data-player="p1"] #simple-turn-player { color: #34d399; }
         #simple-turn[data-player="p2"] #simple-turn-player { color: #38bdf8; }
+        #simple-decks {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: -6px;
+            font-size: 14px;
+            color: #71717a;
+        }
+        #simple-decks[hidden] {
+            display: none;
+        }
+        #simple-decks div {
+            overflow: hidden;
+            text-align: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #simple-decks .is-current {
+            color: #d4d4d8;
+        }
         #simple-actions {
             flex: 1;
             min-height: 0;
@@ -191,6 +215,33 @@
         #simple-actions button:active {
             transform: scale(0.98);
         }
+        /* Tablets and larger: scale the secondary controls up with the screen */
+        @media (min-width: 700px) and (min-height: 600px) {
+            #simple-mode { gap: 20px; }
+            #btn-simple-back { min-height: 60px; font-size: 24px; }
+            #simple-decks { font-size: 20px; }
+            #simple-turn-num { font-size: 28px; }
+            #simple-turn-player { font-size: clamp(64px, 10vmin, 96px); }
+            #simple-actions { gap: 16px; }
+            #simple-actions button { font-size: clamp(44px, 7vmin, 64px); }
+            #simple-prizes, #simple-nav { gap: 16px; }
+            #simple-prizes button, #simple-taken { min-height: 64px; font-size: 26px; }
+            #simple-taken button { flex-basis: 72px; font-size: 34px; }
+            #simple-nav button { min-height: 88px; font-size: 30px; }
+        }
+        /* Landscape tablets: 3 + 2 buttons, so each one stays tall */
+        @media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+            #simple-actions { grid-template-columns: repeat(6, 1fr); }
+            #simple-actions button { grid-column: span 2; }
+            #simple-actions button:nth-child(n + 4) { grid-column: span 3; }
+        }
+        /* Portrait tablets: tighten the full table so labels stay on one line */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            #desktop-table-wrapper th { width: auto; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+            #desktop-table-wrapper td { padding-left: 4px; padding-right: 4px; }
+            #desktop-table-wrapper td button { padding-left: 6px; padding-right: 6px; font-size: 14px; white-space: nowrap; }
+            #desktop-table-wrapper select { padding-left: 4px; padding-right: 4px; font-size: 14px; }
+        }
         @media (orientation: landscape) and (max-height: 540px) {
             #simple-mode { gap: 10px; }
             #btn-simple-back { position: absolute; }
@@ -202,7 +253,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen pb-44 sm:pb-28 transition-colors duration-200">
 
     <!-- Top Header -->
     <header id="main-header" class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-md dark:shadow-lg px-4 py-3 transition-colors duration-200">
@@ -216,9 +267,6 @@
             </div>
 
             <div class="flex items-center gap-2 flex-wrap justify-end w-full sm:w-auto">
-                <button id="btn-simple-mode" class="px-3.5 py-2 rounded-xl bg-black hover:bg-slate-800 text-white text-xs sm:text-sm font-black border border-slate-500 transition flex items-center gap-1 shadow-md">
-                    <span>⚡</span> 簡易輸入
-                </button>
                 <button id="btn-theme-toggle" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 transition flex items-center gap-1.5">
                     <span id="theme-icon">🌙</span> <span id="theme-text">深色模式</span>
                 </button>
@@ -395,12 +443,15 @@
 
     <!-- Floating Bottom Navigation Control Bar -->
     <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-3 shadow-2xl transition-colors duration-200">
-        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <div class="max-w-4xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+            <button id="btn-simple-mode" class="w-full sm:w-auto sm:order-last shrink-0 px-6 py-3 rounded-xl bg-black hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-black text-xl shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                <span>⚡</span> 簡易輸入
+            </button>
             <button id="btn-prev-turn" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 font-black text-base sm:text-lg border border-slate-300 dark:border-slate-700 shadow flex items-center gap-1 active:scale-95 transition">
                 ◄ 上一步
             </button>
 
-            <div class="text-center truncate px-2">
+            <div class="flex-1 min-w-0 text-center truncate px-2">
                 <div id="active-turn-label" class="text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Turn 1 (先攻 P1)</div>
                 <div id="active-deck-label" class="text-base sm:text-xl font-black text-slate-900 dark:text-slate-100 truncate">先攻牌組</div>
             </div>
@@ -417,6 +468,10 @@
         <div id="simple-turn" aria-live="polite">
             <div id="simple-turn-num"></div>
             <div id="simple-turn-player"></div>
+        </div>
+        <div id="simple-decks">
+            <div data-player="p1"></div>
+            <div data-player="p2"></div>
         </div>
         <div id="simple-actions">
             <button type="button" data-action="supporter" style="--on: #059669">支援者</button>
@@ -844,6 +899,14 @@
                 document.getElementById('simple-turn').dataset.player = activeTurn.playerKey;
                 document.getElementById('simple-turn-num').textContent = `Turn ${activeTurn.turnNum}`;
                 document.getElementById('simple-turn-player').textContent = activeTurn.playerKey === 'p1' ? '先攻回合' : '後攻回合';
+                // Small deck reminder so entries do not land on the wrong side; hidden until a deck is named
+                const decks = { p1: appState.p1Deck, p2: appState.p2Deck };
+                document.getElementById('simple-decks').hidden = !decks.p1 && !decks.p2;
+                document.querySelectorAll('#simple-decks [data-player]').forEach(el => {
+                    const key = el.dataset.player;
+                    el.textContent = `${key === 'p1' ? '先攻' : '後攻'}：${decks[key] || '未填'}`;
+                    el.classList.toggle('is-current', key === activeTurn.playerKey);
+                });
                 simpleModeEl.querySelectorAll('[data-action]').forEach(btn => {
                     btn.setAttribute('aria-pressed', String(!!activeTurn[btn.dataset.action]));
                 });
@@ -1217,7 +1280,19 @@
                 document.body.removeChild(link);
             }
 
+            // iOS Safari can still zoom on a double tap outside a working control, so cancel that second tap
+            function preventDoubleTapZoom() {
+                let lastTouchEnd = 0;
+                document.addEventListener('touchend', (e) => {
+                    const isDoubleTap = e.timeStamp - lastTouchEnd < 350;
+                    lastTouchEnd = e.timeStamp;
+                    const onControl = e.target.closest('button:not(:disabled), input, select, label');
+                    if (isDoubleTap && !onControl && e.cancelable) e.preventDefault();
+                }, { passive: false });
+            }
+
             function bindEvents() {
+                preventDoubleTapZoom();
                 if (inputP1Deck) {
                     inputP1Deck.addEventListener('input', (e) => {
                         appState.p1Deck = e.target.value;
