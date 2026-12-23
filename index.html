@@ -130,6 +130,48 @@
             border-color: #fff;
             color: #fff;
         }
+        #simple-prizes {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+        }
+        #simple-prizes button,
+        #simple-taken {
+            min-height: 48px;
+            font-size: 18px;
+            border-radius: 14px;
+            background: #1c1c1f;
+            border: 2px solid #3f3f46;
+            color: #a1a1aa;
+        }
+        #simple-taken {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        #simple-taken button {
+            flex: 0 1 48px;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            font-size: 26px;
+            color: #fff;
+        }
+        #simple-taken button:disabled {
+            opacity: 0.3;
+        }
+        #simple-taken.is-on {
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+        #simple-prizes button[aria-pressed="true"] {
+            background: #dc2626;
+            border-color: #fff;
+            color: #fff;
+        }
         #simple-nav {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -382,6 +424,15 @@
             <button type="button" data-action="retreat" style="--on: #9333ea">撤退</button>
             <button type="button" data-action="stadium" style="--on: #0891b2">場地</button>
             <button type="button" data-action="bench" style="--on: #e11d48">下場地</button>
+        </div>
+        <div id="simple-prizes">
+            <div id="simple-taken" role="group" aria-label="拿獎">
+                <button id="btn-simple-taken-minus" type="button" aria-label="拿獎減 1">−</button>
+                <span aria-live="polite">拿獎 <span id="simple-taken-count">0</span></span>
+                <button id="btn-simple-taken-plus" type="button" aria-label="拿獎加 1">＋</button>
+            </div>
+            <button type="button" data-penalty="1">罰 1</button>
+            <button type="button" data-penalty="3">罰 3</button>
         </div>
         <div id="simple-nav">
             <button id="btn-simple-prev" type="button">◄ 上一回合</button>
@@ -796,7 +847,20 @@
                 simpleModeEl.querySelectorAll('[data-action]').forEach(btn => {
                     btn.setAttribute('aria-pressed', String(!!activeTurn[btn.dataset.action]));
                 });
+                const taken = activeTurn.prizesTaken || 0;
+                document.getElementById('simple-taken').classList.toggle('is-on', taken > 0);
+                document.getElementById('simple-taken-count').textContent = taken;
+                document.getElementById('btn-simple-taken-minus').disabled = taken <= 0;
+                document.getElementById('btn-simple-taken-plus').disabled = taken >= 6;
+                simpleModeEl.querySelectorAll('[data-penalty]').forEach(btn => {
+                    btn.setAttribute('aria-pressed', String(activeTurn.prizesPenalized === Number(btn.dataset.penalty)));
+                });
                 document.getElementById('btn-simple-prev').disabled = activeIndex === 0;
+            }
+
+            function changeSimpleTaken(delta) {
+                const activeTurn = appState.turns.find(t => t.id === appState.activeTurnId);
+                if (activeTurn) window.selectPrizeTaken(activeTurn.id, (activeTurn.prizesTaken || 0) + delta);
             }
 
             // The URL hash decides which view shows, so the phone's back gesture also returns to the full table
@@ -1227,6 +1291,11 @@
                 document.getElementById('btn-simple-next').addEventListener('click', nextTurn);
                 simpleModeEl.querySelectorAll('[data-action]').forEach(btn => {
                     btn.addEventListener('click', () => window.toggleAction(appState.activeTurnId, btn.dataset.action));
+                });
+                document.getElementById('btn-simple-taken-minus').addEventListener('click', () => changeSimpleTaken(-1));
+                document.getElementById('btn-simple-taken-plus').addEventListener('click', () => changeSimpleTaken(1));
+                simpleModeEl.querySelectorAll('[data-penalty]').forEach(btn => {
+                    btn.addEventListener('click', () => window.togglePrizesPenalized(appState.activeTurnId, Number(btn.dataset.penalty)));
                 });
                 window.addEventListener('popstate', syncSimpleMode);
 
